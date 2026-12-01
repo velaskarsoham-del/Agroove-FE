@@ -72,3 +72,17 @@ export const clearAuthSession = () => {
 };
 
 export const isAuthenticated = () => Boolean(getToken());
+
+export const getUserRole = () => getStoredUser()?.role || null;
+
+export const hasRole = (...roles) => {
+  const role = getUserRole();
+  return Boolean(role && roles.includes(role));
+};
+
+export const getHomePath = (role = getUserRole()) => {
+  if (role === "admin" || role === "advisor") {
+    return "/admin/advisories";
+  }
+  return "/dashboard";
+};

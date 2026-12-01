@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CropAreaDonut from "../components/CropAreaDonut";
 import Feedback from "../components/Feedback";
+import WeatherCard from "../components/WeatherCard";
 import YieldSummary from "../components/YieldSummary";
 import { getErrorMessage, getFields, getTimeline } from "../services/api";
 import {
@@ -43,22 +44,6 @@ function Dashboard() {
     [fields]
   );
 
-  const harvests = useMemo(() => {
-    const totals = {};
-    activities.forEach((act) => {
-      if (act.activityType === "harvest" && act.details?.yieldQuantity > 0) {
-        const fid = act.fieldId?._id || act.fieldId;
-        if (fid) {
-          totals[fid] = (totals[fid] || 0) + Number(act.details.yieldQuantity);
-        }
-      }
-    });
-    return Object.entries(totals).map(([fieldId, yieldKg]) => ({
-      fieldId,
-      yieldKg,
-    }));
-  }, [activities]);
-
   const previewFields = fields.slice(0, 4);
   const recentActivities = activities.slice(0, 5);
 
@@ -81,6 +66,7 @@ function Dashboard() {
         </div>
 
         <button
+          type="button"
           className="hero-add-button"
           onClick={() => navigate("/add-field")}
         >
@@ -89,6 +75,9 @@ function Dashboard() {
       </section>
 
       <Feedback loading={loading} error={error} />
+
+      {/* ================= WEATHER (INDEPENDENT) ================= */}
+      <WeatherCard />
 
       {/* ================= MAIN GRID ================= */}
       <section className="dashboard-main-grid">
@@ -101,7 +90,9 @@ function Dashboard() {
             </div>
 
             <button
+              type="button"
               className="card-link"
+              aria-label="View all fields"
               onClick={() => navigate("/fields")}
             >
               View all →
@@ -155,7 +146,9 @@ function Dashboard() {
                   </div>
 
                   <button
+                    type="button"
                     className="field-arrow"
+                    aria-label={`View details for ${field.name}`}
                     onClick={() => navigate(`/field-details?id=${field._id}`)}
                   >
                     →
@@ -188,7 +181,9 @@ function Dashboard() {
           </div>
 
           <button
+            type="button"
             className="card-link"
+            aria-label="View all activities"
             onClick={() => navigate("/activities")}
           >
             View all →
@@ -241,6 +236,7 @@ function Dashboard() {
         </div>
 
         <button
+          type="button"
           className="record-activity-button"
           onClick={() => navigate("/add-activity")}
         >
@@ -249,7 +245,7 @@ function Dashboard() {
       </section>
 
       {/* ================= YIELD SUMMARY ================= */}
-      <YieldSummary fields={fields} harvests={harvests} />
+      <YieldSummary />
 
       {/* ================= BOTTOM ================= */}
       <section className="dashboard-bottom">

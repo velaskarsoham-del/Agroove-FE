@@ -7,6 +7,7 @@ function AddActivity() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const preselectedField = params.get("field") || "";
+  const returnPath = params.get("from") === "timeline" ? "/timeline" : "/activities";
 
   const [fields, setFields] = useState([]);
   const [fieldId, setFieldId] = useState(preselectedField);
@@ -14,6 +15,7 @@ function AddActivity() {
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [notes, setNotes] = useState("");
   const [yieldQuantity, setYieldQuantity] = useState("");
+  const [yieldUnit, setYieldUnit] = useState("kg");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -58,7 +60,7 @@ function AddActivity() {
       const details = {};
       if (activityType === "harvest" && yieldQuantity !== "") {
         details.yieldQuantity = Number(yieldQuantity);
-        details.yieldUnit = "kg";
+        details.yieldUnit = yieldUnit || "kg";
       }
 
       await createActivity(fieldId, {
@@ -68,7 +70,7 @@ function AddActivity() {
         details,
       });
 
-      navigate("/activities");
+      navigate(returnPath);
     } catch (err) {
       setError(getErrorMessage(err, "Unable to save activity."));
     } finally {
@@ -96,9 +98,9 @@ function AddActivity() {
 
         <button
           className="back-activities-button"
-          onClick={() => navigate("/activities")}
+          onClick={() => navigate(returnPath)}
         >
-          ← Activities
+          ← Back
         </button>
       </section>
 
@@ -177,19 +179,36 @@ function AddActivity() {
             </div>
 
             {activityType === "harvest" && (
-              <div className="activity-form-field">
-                <label htmlFor="yieldQuantity">Harvest Yield (kg)</label>
+              <>
+                <div className="activity-form-field">
+                  <label htmlFor="yieldQuantity">Harvest Yield</label>
 
-                <input
-                  id="yieldQuantity"
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  placeholder="e.g. 4500"
-                  value={yieldQuantity}
-                  onChange={(e) => setYieldQuantity(e.target.value)}
-                />
-              </div>
+                  <input
+                    id="yieldQuantity"
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    placeholder="e.g. 4500"
+                    value={yieldQuantity}
+                    onChange={(e) => setYieldQuantity(e.target.value)}
+                  />
+                </div>
+
+                <div className="activity-form-field">
+                  <label htmlFor="yieldUnit">Yield Unit</label>
+
+                  <select
+                    id="yieldUnit"
+                    value={yieldUnit}
+                    onChange={(e) => setYieldUnit(e.target.value)}
+                  >
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="tonnes">Tonnes (t)</option>
+                    <option value="quintals">Quintals (q)</option>
+                    <option value="bags">Bags (50 kg)</option>
+                  </select>
+                </div>
+              </>
             )}
 
             {/* NOTES */}
@@ -210,7 +229,7 @@ function AddActivity() {
               <button
                 type="button"
                 className="cancel-activity-button"
-                onClick={() => navigate("/activities")}
+                onClick={() => navigate(returnPath)}
               >
                 Cancel
               </button>

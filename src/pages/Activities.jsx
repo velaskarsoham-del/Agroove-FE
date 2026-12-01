@@ -8,6 +8,7 @@ import {
   getErrorMessage,
 } from "../services/api";
 import {
+  downloadCsvBlob,
   formatActivityTitle,
   getActivityTypeClass,
   splitIsoDate,
@@ -17,6 +18,7 @@ function Activities() {
   const navigate = useNavigate();
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -55,18 +57,15 @@ function Activities() {
   };
 
   const handleExportCSV = async () => {
+    setExporting(true);
+    setError("");
     try {
       const res = await exportActivitiesCSV();
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "agrove_activities_export.csv");
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      downloadCsvBlob(res.data, "agrove_activities");
     } catch (err) {
       setError(getErrorMessage(err, "Unable to export activities CSV."));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -93,8 +92,10 @@ function Activities() {
               type="button"
               className="activity-edit-button"
               onClick={handleExportCSV}
+              disabled={exporting}
+              aria-label="Export activities as CSV"
             >
-              Export CSV
+              {exporting ? "Exporting..." : "Export CSV"}
             </button>
           )}
 
@@ -160,7 +161,9 @@ function Activities() {
 
                       <div className="activity-record-actions">
                         <button
+                          type="button"
                           className="activity-edit-button"
+                          aria-label={`Edit ${formatActivityTitle(activity)}`}
                           onClick={() =>
                             navigate(`/edit-activity?id=${activity._id}`)
                           }
@@ -169,7 +172,9 @@ function Activities() {
                         </button>
 
                         <button
+                          type="button"
                           className="activity-delete-button"
+                          aria-label={`Delete ${formatActivityTitle(activity)}`}
                           onClick={() => handleDelete(activity._id)}
                         >
                           Delete

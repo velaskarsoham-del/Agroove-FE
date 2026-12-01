@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Feedback from "../components/Feedback";
-import { getErrorMessage, getFields } from "../services/api";
+import { exportFieldsCSV, getErrorMessage, getFields } from "../services/api";
+import { downloadCsvBlob } from "../utils/format";
 
 function Fields() {
   const navigate = useNavigate();
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,6 +34,19 @@ function Fields() {
   const totalArea = fields.reduce((sum, f) => sum + Number(f.area || 0), 0);
   const cropCount = new Set(fields.map((f) => f.mainCrop).filter(Boolean)).size;
 
+  const handleExportCSV = async () => {
+    setExporting(true);
+    setError("");
+    try {
+      const res = await exportFieldsCSV();
+      downloadCsvBlob(res.data, "agrove_fields");
+    } catch (err) {
+      setError(getErrorMessage(err, "Unable to export fields CSV."));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="fields-page">
       {/* PAGE HEADER */}
@@ -50,12 +65,26 @@ function Fields() {
           </p>
         </div>
 
-        <button
-          className="fields-add-button"
-          onClick={() => navigate("/add-field")}
-        >
-          + Add New Field
-        </button>
+        <div className="fields-header-actions">
+          {fields.length > 0 && (
+            <button
+              type="button"
+              className="fields-export-button"
+              onClick={handleExportCSV}
+              disabled={exporting}
+              aria-label="Export fields as CSV"
+            >
+              {exporting ? "Exporting..." : "Export CSV"}
+            </button>
+          )}
+
+          <button
+            className="fields-add-button"
+            onClick={() => navigate("/add-field")}
+          >
+            + Add New Field
+          </button>
+        </div>
       </section>
 
       {/* FIELD SUMMARY */}
@@ -109,7 +138,9 @@ function Fields() {
                 </div>
 
                 <button
+                  type="button"
                   className="field-menu-button"
+                  aria-label={`Edit ${field.name}`}
                   onClick={() => navigate(`/edit-field?id=${field._id}`)}
                 >
                   Edit
@@ -135,8 +166,10 @@ function Fields() {
 
               <div className="field-card-footer">
                 <button
+                  type="button"
                   onClick={() => navigate(`/field-details?id=${field._id}`)}
                   className="field-details-button"
+                  aria-label={`View field details for ${field.name}`}
                 >
                   View Field Details
                   <span>→</span>

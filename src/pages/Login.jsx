@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getErrorMessage, login } from "../services/api";
-import { setAuthSession } from "../services/auth";
+import { getHomePath, isAuthenticated, setAuthSession } from "../services/auth";
 
 function Login() {
   const navigate = useNavigate();
@@ -9,6 +9,12 @@ function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isAuthenticated()) {
+      navigate(getHomePath(), { replace: true });
+    }
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,7 +24,7 @@ function Login() {
       const res = await login({ email: email.trim(), password });
       const { user, token } = res.data.data;
       setAuthSession({ token, user });
-      navigate("/dashboard");
+      navigate(getHomePath(user?.role), { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, "Unable to sign in. Please check your credentials."));
     } finally {

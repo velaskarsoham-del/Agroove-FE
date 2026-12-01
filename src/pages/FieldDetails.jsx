@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Feedback from "../components/Feedback";
 import {
   deleteField,
@@ -11,8 +11,9 @@ import { splitIsoDate } from "../utils/format";
 
 function FieldDetails() {
   const navigate = useNavigate();
+  const { id: routeId } = useParams();
   const [params] = useSearchParams();
-  const id = params.get("id");
+  const id = routeId || params.get("id");
 
   const [field, setField] = useState(null);
   const [activities, setActivities] = useState([]);
@@ -90,15 +91,19 @@ function FieldDetails() {
     <div className="field-details-page">
       <div className="field-details-top">
         <button
+          type="button"
           onClick={() => navigate("/fields")}
           className="back-to-fields"
+          aria-label="Back to My Fields"
         >
           ← My Fields
         </button>
 
         <button
+          type="button"
           onClick={() => navigate(`/edit-field?id=${field._id}`)}
           className="field-edit-top-button"
+          aria-label={`Edit ${field.name}`}
         >
           Edit Field
         </button>
@@ -196,14 +201,18 @@ function FieldDetails() {
 
         <div className="field-details-actions">
           <button
+            type="button"
             className="field-edit-button"
+            aria-label={`Edit ${field.name}`}
             onClick={() => navigate(`/edit-field?id=${field._id}`)}
           >
             Edit Field
           </button>
 
           <button
+            type="button"
             className="field-delete-button"
+            aria-label={`Delete ${field.name}`}
             onClick={handleDelete}
           >
             Delete Field

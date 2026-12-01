@@ -27,10 +27,16 @@ function CropAreaDonut({ fields }) {
     return stop;
   });
 
+  const ariaSummary = entries
+    .map(([crop, area]) => `${crop} ${area.toFixed(1)} ha (${Math.round((area / total) * 100)}%)`)
+    .join(", ");
+
   return (
     <div className="crop-content">
       <div
         className="crop-circle"
+        role="img"
+        aria-label={`Area by crop: ${total.toFixed(1)} hectares total. ${ariaSummary}`}
         style={{ background: `conic-gradient(${stops.join(', ')})` }}
       >
         <div className="crop-circle-inner">

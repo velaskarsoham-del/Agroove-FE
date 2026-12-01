@@ -1,56 +1,77 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { AUTH_CHANGE_EVENT, getUserRole } from "../services/auth";
+
+const NAV_BY_ROLE = {
+  farmer: {
+    heading: "FARM SPACE",
+    items: [
+      { to: "/dashboard", icon: "⌂", label: "Dashboard" },
+      { to: "/fields", icon: "◈", label: "Fields" },
+      { to: "/activities", icon: "✦", label: "Activities" },
+      { to: "/timeline", icon: "◷", label: "Timeline" },
+      { to: "/advisory", icon: "❖", label: "Advisory Hub" },
+    ],
+  },
+  advisor: {
+    heading: "ADVISORY PORTAL",
+    items: [
+      { to: "/admin/advisories", icon: "✎", label: "Admin Advisory" },
+      { to: "/advisory", icon: "❖", label: "Advisory Hub" },
+    ],
+  },
+  admin: {
+    heading: "ADMIN PORTAL",
+    items: [
+      { to: "/admin/advisories", icon: "✎", label: "Admin Advisory" },
+      { to: "/admin/users", icon: "◎", label: "Users" },
+      { to: "/advisory", icon: "❖", label: "Advisory Hub" },
+    ],
+  },
+};
 
 function Sidebar() {
+  const [role, setRole] = useState(() => getUserRole() || "farmer");
+
+  useEffect(() => {
+    const syncRole = () => setRole(getUserRole() || "farmer");
+    window.addEventListener(AUTH_CHANGE_EVENT, syncRole);
+    return () => window.removeEventListener(AUTH_CHANGE_EVENT, syncRole);
+  }, []);
+
+  const config = NAV_BY_ROLE[role] || NAV_BY_ROLE.farmer;
+
   return (
-    <aside className="sidebar">
-
+    <aside className="sidebar" aria-label="Primary navigation">
       <div className="sidebar-top">
-
-        <div className="sidebar-heading">
-          FARM SPACE
-        </div>
+        <div className="sidebar-heading">{config.heading}</div>
 
         <nav className="sidebar-menu">
-
-          <NavLink to="/dashboard">
-            <span className="sidebar-icon">⌂</span>
-            <span>Dashboard</span>
-          </NavLink>
-
-          <NavLink to="/fields">
-            <span className="sidebar-icon">◈</span>
-            <span>My Fields</span>
-          </NavLink>
-
-          <NavLink to="/activities">
-            <span className="sidebar-icon">✦</span>
-            <span>Activities</span>
-          </NavLink>
-
-          <NavLink to="/timeline">
-            <span className="sidebar-icon">◷</span>
-            <span>Timeline</span>
-          </NavLink>
-
-          <NavLink to="/advisory">
-            <span className="sidebar-icon">❖</span>
-            <span>Advisory</span>
-          </NavLink>
-
+          {config.items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              title={item.label}
+              aria-label={item.label}
+            >
+              <span className="sidebar-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
         </nav>
-
       </div>
 
-
       <div className="sidebar-bottom">
-
-        <NavLink to="/profile">
-          <span className="sidebar-icon">○</span>
-          <span>My Profile</span>
+        <NavLink to="/profile" title="Profile" aria-label="Profile">
+          <span className="sidebar-icon" aria-hidden="true">
+            ○
+          </span>
+          <span>Profile</span>
         </NavLink>
 
         <div className="sidebar-brand">
-
           <div className="sidebar-line"></div>
 
           <strong>AGROVE</strong>
@@ -60,11 +81,8 @@ function Sidebar() {
             <br />
             YOUR STORY.
           </span>
-
         </div>
-
       </div>
-
     </aside>
   );
 }

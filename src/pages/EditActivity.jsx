@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Feedback from "../components/Feedback";
 import {
+  deleteActivity,
   getActivityById,
   getErrorMessage,
   getFields,
@@ -13,6 +14,7 @@ function EditActivity() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("id");
+  const returnPath = params.get("from") === "timeline" ? "/timeline" : "/activities";
 
   const [fields, setFields] = useState([]);
   const [fieldId, setFieldId] = useState("");
@@ -20,6 +22,7 @@ function EditActivity() {
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [yieldQuantity, setYieldQuantity] = useState("");
+  const [yieldUnit, setYieldUnit] = useState("kg");
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -47,6 +50,7 @@ function EditActivity() {
             ? String(act.details.yieldQuantity)
             : ""
         );
+        setYieldUnit(act.details?.yieldUnit || "kg");
       })
       .catch((err) => {
         if (!active) return;
@@ -109,15 +113,28 @@ function EditActivity() {
       if (activityType === "harvest" && yieldQuantity !== "") {
         payload.details = {
           yieldQuantity: Number(yieldQuantity),
-          yieldUnit: "kg",
+          yieldUnit: yieldUnit || "kg",
         };
       }
 
       await updateActivity(id, payload);
-      navigate("/activities");
+      navigate(returnPath);
     } catch (err) {
       setError(getErrorMessage(err, "Unable to update activity."));
     } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this activity?")) return;
+    setError("");
+    setSaving(true);
+    try {
+      await deleteActivity(id);
+      navigate(returnPath);
+    } catch (err) {
+      setError(getErrorMessage(err, "Unable to delete activity."));
       setSaving(false);
     }
   };
@@ -141,9 +158,9 @@ function EditActivity() {
 
         <button
           className="back-fields-button"
-          onClick={() => navigate("/activities")}
+          onClick={() => navigate(returnPath)}
         >
-          ← Activities
+          ← Back
         </button>
       </section>
 
@@ -206,18 +223,35 @@ function EditActivity() {
           </div>
 
           {activityType === "harvest" && (
-            <div className="form-field full-field">
-              <label htmlFor="yieldQuantity">Harvest Yield (kg)</label>
+            <>
+              <div className="form-field">
+                <label htmlFor="yieldQuantity">Harvest Yield</label>
 
-              <input
-                id="yieldQuantity"
-                type="number"
-                min="0"
-                step="0.1"
-                value={yieldQuantity}
-                onChange={(e) => setYieldQuantity(e.target.value)}
-              />
-            </div>
+                <input
+                  id="yieldQuantity"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={yieldQuantity}
+                  onChange={(e) => setYieldQuantity(e.target.value)}
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="yieldUnit">Yield Unit</label>
+
+                <select
+                  id="yieldUnit"
+                  value={yieldUnit}
+                  onChange={(e) => setYieldUnit(e.target.value)}
+                >
+                  <option value="kg">Kilograms (kg)</option>
+                  <option value="tonnes">Tonnes (t)</option>
+                  <option value="quintals">Quintals (q)</option>
+                  <option value="bags">Bags (50 kg)</option>
+                </select>
+              </div>
+            </>
           )}
 
           {/* NOTES */}
@@ -237,8 +271,17 @@ function EditActivity() {
           <div className="add-field-actions">
             <button
               type="button"
+              className="activity-delete-button"
+              onClick={handleDelete}
+              disabled={saving}
+            >
+              Delete
+            </button>
+
+            <button
+              type="button"
               className="cancel-field-button"
-              onClick={() => navigate("/activities")}
+              onClick={() => navigate(returnPath)}
             >
               Cancel
             </button>

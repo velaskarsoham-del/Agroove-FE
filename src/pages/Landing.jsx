@@ -1,7 +1,15 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { getHomePath, isAuthenticated } from "../services/auth";
 
 function Landing() {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated()) {
+      navigate(getHomePath(), { replace: true });
+    }
+  }, [navigate]);
 
   return (
     <div className="agrove-home">

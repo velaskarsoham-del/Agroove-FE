@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getErrorMessage, signup } from "../services/api";
-import { setAuthSession } from "../services/auth";
+import { getHomePath, isAuthenticated, setAuthSession } from "../services/auth";
 
 function Signup() {
   const navigate = useNavigate();
@@ -11,6 +11,12 @@ function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isAuthenticated()) {
+      navigate(getHomePath(), { replace: true });
+    }
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,7 +41,7 @@ function Signup() {
       });
       const { user, token, farm } = res.data.data;
       setAuthSession({ token, user, farm });
-      navigate("/dashboard");
+      navigate(getHomePath(user?.role), { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, "Could not create account. Please try again."));
     } finally {

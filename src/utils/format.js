@@ -99,3 +99,48 @@ export function getTimelineTypeClass(activityType) {
 export function formatRoleLabel(role = "farmer") {
   return role.charAt(0).toUpperCase() + role.slice(1);
 }
+
+export function formatYieldWeight(kgValue) {
+  const kg = Number(kgValue || 0);
+  if (kg >= 1000) {
+    return `${(kg / 1000).toFixed(2)} t`;
+  }
+  const rounded = Math.round(kg * 10) / 10;
+  return `${rounded.toLocaleString()} kg`;
+}
+
+export const SEASON_PRESETS = [
+  { id: "all", label: "All time" },
+  { id: "kharif", label: "Kharif (Jun–Oct)" },
+  { id: "rabi", label: "Rabi (Nov–Mar)" },
+  { id: "zaid", label: "Zaid (Apr–May)" },
+  { id: "custom", label: "Custom range" },
+];
+
+export function getSeasonDateRange(preset, year = new Date().getFullYear()) {
+  const y = Number(year) || new Date().getFullYear();
+  switch (preset) {
+    case "kharif":
+      return { from: `${y}-06-01`, to: `${y}-10-31` };
+    case "rabi":
+      return { from: `${y}-11-01`, to: `${y + 1}-03-31` };
+    case "zaid":
+      return { from: `${y}-04-01`, to: `${y}-05-31` };
+    case "all":
+    default:
+      return { from: "", to: "" };
+  }
+}
+
+export function downloadCsvBlob(data, filenamePrefix) {
+  const dateStamp = new Date().toISOString().split("T")[0];
+  const filename = `${filenamePrefix}_${dateStamp}.csv`;
+  const url = window.URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8;" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
