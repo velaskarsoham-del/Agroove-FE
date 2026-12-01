@@ -8,7 +8,9 @@ import {
 } from "./auth";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1",
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.DEV ? "/api/v1" : "http://localhost:5000/api/v1"),
 });
 
 api.interceptors.request.use((config) => {
@@ -37,7 +39,10 @@ api.interceptors.response.use(
 );
 
 export const getErrorMessage = (err, fallback = "Something went wrong. Please try again.") => {
-  const data = err?.response?.data;
+  if (!err?.response) {
+    return "Cannot connect to the backend server. Please wait a few seconds for the backend to finish starting or check that it is running on port 5000.";
+  }
+  const data = err.response.data;
   if (Array.isArray(data?.errors) && data.errors.length > 0) {
     return data.errors[0].message || data.message || fallback;
   }
